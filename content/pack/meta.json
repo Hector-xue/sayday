@@ -1,15 +1,15 @@
 {
- "version": 1,
+ "version": 2,
  "words": 15740,
  "common_words": 12000,
- "sentences": 16097,
+ "sentences": 26464,
  "sentences_by_cefr": {
-  "A1": 6183,
-  "A2": 5120,
-  "B1": 2269,
-  "B2": 1384,
-  "C1": 646,
-  "C2": 495
+  "A1": 6257,
+  "A2": 5539,
+  "B1": 3176,
+  "B2": 3297,
+  "C1": 3766,
+  "C2": 4429
  },
  "pseudowords": 120,
  "cefr_note": "CEFR 为按词频排名的估算",
@@ -20,10 +20,14 @@
    "license": "MIT"
   },
   {
-   "name": "Tatoeba（经 manythings.org 打包的中英句对）",
+   "name": "Tatoeba（英文句子和人工中文译文）",
    "url": "https://tatoeba.org",
    "license": "CC BY 2.0 FR",
    "attribution": "每条例句的 id 即 Tatoeba 英文原句编号：https://tatoeba.org/sentences/show/<id>"
+  },
+  {
+   "name": "Brown 语料库（NLTK 版，只用来统计词性比例给释义排序）",
+   "url": "https://www.nltk.org/nltk_data/"
   },
   {
    "name": "CMUdict",
