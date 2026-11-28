@@ -11,7 +11,7 @@ import { applyCheck, saveListen, type CheckItem } from '../lib/calibrate'
 import type { Answer } from '../lib/placement'
 import { addCard, grade, preview, Rating } from '../lib/srs'
 import { prefetch } from '../lib/tts'
-import { briefZh, type Sentence } from '../lib/content'
+import { Example, Meaning, WordHead } from '../components/WordParts'
 import { SpellCard } from '../components/SpellCard'
 import { getClips, markWord, type Clip } from '../lib/clips'
 import { Tappable } from '../components/Tappable'
@@ -20,16 +20,6 @@ import { Explain, ask } from '../components/Explain'
 import { Celebrate } from '../components/Celebrate'
 import { nextMilestone, type Milestone } from '../lib/milestones'
 import { useCountUp } from '../components/motion'
-
-function Example({ s, word, showZh = true }: { s?: Sentence; word: string; showZh?: boolean }) {
-  if (!s) return null
-  return (
-    <div className="example">
-      <p className="en"><Tappable text={s.en} highlight={word} /></p>
-      {showZh && <p className="zh">{s.zh}</p>}
-    </div>
-  )
-}
 
 export function Session({ minimum, comeback, onClose }: { minimum: boolean; comeback?: boolean; onClose: () => void }) {
   const { profile, refresh, toast } = useApp()
@@ -132,16 +122,14 @@ export function Session({ minimum, comeback, onClose }: { minimum: boolean; come
 
       <div className="session-body" key={i}>
         {step.kind === 'review' && (
-          <div className="fade-in">
+          <div className="study fade-in">
             <p className="step-kind">复习 · 还记得意思吗？</p>
-            <div className="row"><div className="word-big" style={{ ['--len' as string]: step.word.w.length }}>{step.word.w}</div><div className="spacer" /><PlayButton text={step.word.w} clip={{ text: step.word.w, word: step.word.w }} accent={accent} /></div>
+            <WordHead w={step.word.w} ipa={revealed ? step.word.ipa : undefined} accent={accent} />
             {revealed ? (
               <>
-                {step.word.ipa && <p className="ipa">/{step.word.ipa}/</p>}
-                <p className="zh-mean">{briefZh(step.word.zh)}</p>
+                <Meaning zh={step.word.zh} brief />
                 {clipOf(step.word.w)}
-                <Example s={step.sentence} word={step.word.w} />
-                {step.sentence && <div className="row" style={{ marginTop: 12 }}><PlayButton text={step.sentence.en} clip={{ text: step.sentence.en, sentenceId: step.sentence.id }} accent={accent} label="听例句" /><span className="small muted">听例句</span></div>}
+                <Example s={step.sentence} word={step.word.w} accent={accent} />
               </>
             ) : (
               <>
@@ -166,13 +154,11 @@ export function Session({ minimum, comeback, onClose }: { minimum: boolean; come
         )}
 
         {step.kind === 'learn' && (
-          <div className="fade-in">
+          <div className="study fade-in">
             <p className="step-kind">新词{step.word.tags.includes('ielts') ? ' · 雅思词汇' : ''}{step.heard ? ' · 听学里听熟了' : ''}</p>
-            <div className="row"><div className="word-big" style={{ ['--len' as string]: step.word.w.length }}>{step.word.w}</div><div className="spacer" /><PlayButton text={step.word.w} clip={{ text: step.word.w, word: step.word.w }} accent={accent} /></div>
-            {step.word.ipa && <p className="ipa">/{step.word.ipa}/</p>}
-            <p className="zh-mean">{briefZh(step.word.zh)}</p>
-            <Example s={step.sentence} word={step.word.w} />
-            {step.sentence && <div className="row" style={{ marginTop: 12 }}><PlayButton text={step.sentence.en} clip={{ text: step.sentence.en, sentenceId: step.sentence.id }} accent={accent} label="听例句" /><span className="small muted">听例句</span></div>}
+            <WordHead w={step.word.w} ipa={step.word.ipa} accent={accent} />
+            <Meaning zh={step.word.zh} brief />
+            <Example s={step.sentence} word={step.word.w} accent={accent} />
           </div>
         )}
 

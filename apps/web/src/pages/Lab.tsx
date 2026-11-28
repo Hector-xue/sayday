@@ -10,7 +10,7 @@ import { Recorder } from '../components/Recorder'
 import { Mouth, MOUTH } from '../components/Mouth'
 import { Tappable } from '../components/Tappable'
 import { weakPhones } from '../lib/progress'
-import { loadContent, pickSentence, type Sentence, type Word } from '../lib/content'
+import { firstMeaning, loadContent, pickSentence, type Sentence, type Word } from '../lib/content'
 import { PAIR_SETS, judge, setsFor, type PairSet } from '../lib/pairs'
 import { COMMON_HARD, IPA, ipa, VOWEL_SET } from '../lib/phones'
 import { infer } from '../lib/speech/engine'
@@ -53,26 +53,26 @@ export function Lab({ onAi, onIelts }: { onAi: (k: 'setup' | 'chat' | 'diary' | 
 
       <p className="section-title" style={{ marginTop: 0 }}>{profile.goal.kind === 'ielts' ? '雅思' : '模拟考试'}</p>
       <button className="card raised ai-card wide mock-entry" onClick={() => onIelts('mock')}>
-        <b style={{ fontSize: 18 }}>雅思全真模考</b><span>听力、阅读、写作、口语按真考时长走一遍，出四项分数和总分；也能单练一项</span>
+        <b>雅思全真模考</b><span>四项按真考时长走一遍，出分数和总分</span>
       </button>
       {profile.goal.kind === 'ielts' ? (
         <div className="ai-grid" style={{ marginTop: 12 }}>
           <button className="card ai-card" onClick={() => onIelts('listening')}>
-            <span className="ai-ico"><Icon.headphones /></span><b>听力</b><span>四个部分，和真考一样只放一遍</span>
+            <span className="ai-ico"><Icon.headphones /></span><b>听力</b><span>四个部分，只放一遍</span>
           </button>
           <button className="card ai-card" onClick={() => onIelts('reading')}>
-            <span className="ai-ico"><Icon.book /></span><b>阅读</b><span>学术类文章，判断、填空、配对</span>
+            <span className="ai-ico"><Icon.book /></span><b>阅读</b><span>判断、填空、配对</span>
           </button>
           <button className="card ai-card" onClick={() => setView({ kind: 'speaking' })}>
-            <span className="ai-ico"><Icon.speak /></span><b>口语模考</b><span>{last !== null ? `三个部分，约 12 分钟 · 上次 ${last.toFixed(1)}` : '三个部分，约 12 分钟'}</span>
+            <span className="ai-ico"><Icon.speak /></span><b>口语模考</b><span>{last !== null ? `约 12 分钟 · 上次 ${last.toFixed(1)}` : '三个部分，约 12 分钟'}</span>
           </button>
           <button className="card ai-card" onClick={() => onAi('writing')}>
-            <span className="ai-ico"><Icon.pen /></span><b>写作</b><span>{ai?.has ? '大作文 / 书信，AI 批改' : '需要先接入 AI'}</span>
+            <span className="ai-ico"><Icon.pen /></span><b>写作</b><span>{ai?.has ? 'AI 批改' : '先接入 AI'}</span>
           </button>
         </div>
       ) : (
         <button className="card ai-card wide" style={{ marginTop: 12 }} onClick={() => setView({ kind: 'speaking' })}>
-          <b>雅思口语模考</b><span>考官提问，你开口答；本机识别 + 流利度 + 发音，接了 AI 还能按四项标准打分{last !== null ? ` · 上次 ${last.toFixed(1)}` : ''}</span>
+          <b>雅思口语模考</b><span>考官提问，你开口答{last !== null ? ` · 上次 ${last.toFixed(1)}` : ''}</span>
         </button>
       )}
 
@@ -80,7 +80,7 @@ export function Lab({ onAi, onIelts }: { onAi: (k: 'setup' | 'chat' | 'diary' | 
       {ai?.has ? (
         <div className="ai-grid">
           <button className="card ai-card" onClick={() => onAi('chat')}>
-            <span className="ai-ico"><Icon.chat /></span><b>和 Emma 聊几句</b><span>{ai.chatted ? '今天聊过了，还可以接着聊' : '伦敦的室友，按你的水平说话'}</span>
+            <span className="ai-ico"><Icon.chat /></span><b>和 Emma 聊几句</b><span>{ai.chatted ? '今天聊过了，可以接着聊' : '伦敦的室友，按你的水平说话'}</span>
           </button>
           <button className="card ai-card" onClick={() => onAi('diary')}>
             <span className="ai-ico"><Icon.diary /></span><b>写今天的日记</b><span>{ai.wrote ? '今天写过了 ✓' : '写几句，AI 帮你改'}</span>
@@ -88,30 +88,30 @@ export function Lab({ onAi, onIelts }: { onAi: (k: 'setup' | 'chat' | 'diary' | 
         </div>
       ) : (
         <button className="card ai-card wide" onClick={() => onAi('setup')}>
-          <b>接入你自己的 AI</b><span>解锁陪练聊天和日记批改。DeepSeek、通义、Kimi、智谱等都可以，密钥只存在这台设备上</span>
+          <b>接入你自己的 AI</b><span>解锁陪练聊天和日记批改，密钥只存在本机</span>
         </button>
       )}
       <button className="card ai-card wide" style={{ marginTop: 12 }} onClick={() => onAi('work')}>
-        <b>工作英语</b><span>回买家邮件、给供应商发消息、写 Listing。{ai?.has ? 'AI 逐句批改' : '有参考写法，接入 AI 能逐句批改'}</span>
+        <b>工作英语</b><span>回邮件、发消息、写 Listing{ai?.has ? '，AI 逐句批改' : ''}</span>
       </button>
 
       <p className="section-title">发音</p>
       <button className="card ai-card wide focus-card" onClick={() => setView({ kind: 'focus' })}>
-        <b>30 秒专注</b><span>只练一组最难分的音，像节奏小游戏：听一个点一个，看 30 秒能对几个</span>
+        <b>30 秒专注</b><span>听一个点一个，看 30 秒能对几个</span>
       </button>
 
       <p className="section-title">{weak.length ? '你的弱项' : '中国人常见的难点'}</p>
       <div className="list">
-        {(weak.length ? weak.map((w) => ({ phone: w.phone, note: `练过 ${w.n} 次，${Math.round((w.bad / w.n) * 100)}% 没读准` })) : COMMON_HARD.slice(0, 4).map((p) => ({ phone: p, note: '跟读几句后，这里换成你自己的弱项' }))).map((x) => (
+        {(weak.length ? weak.map((w) => ({ phone: w.phone, note: `练过 ${w.n} 次，${Math.round((w.bad / w.n) * 100)}% 没读准` })) : COMMON_HARD.slice(0, 4).map((p) => ({ phone: p, note: '跟读几句后换成你的弱项' }))).map((x) => (
           <button className="list-row" key={x.phone} onClick={() => setView({ kind: 'drill', phone: x.phone })}>
             <span className="phone-badge">/{ipa(x.phone)}/</span>
-            <span className="main"><b style={{ fontFamily: 'inherit', fontSize: 15 }}>{HINT[x.phone] ?? MOUTH[x.phone]?.label}</b><span>{x.note}</span></span>
-            <span className="small" style={{ color: 'var(--brand)' }}>专项练</span>
+            <span className="main"><b className="zh-t">{HINT[x.phone] ?? MOUTH[x.phone]?.label}</b><span>{x.note}</span></span>
+            <span className="side">练</span>
           </button>
         ))}
       </div>
 
-      <p className="section-title">最小对立 · 先听得出，再说得对</p>
+      <p className="section-title">最小对立</p>
       <div className="pair-grid">
         {PAIR_SETS.map((s) => (
           <div className={`card pair-card ${weakSet.has(s.a) || weakSet.has(s.b) ? 'hot' : ''}`} key={s.id}>
@@ -163,7 +163,7 @@ function Drill({ phone, accent, onClose, onPairs }: { phone: string; accent: Acc
   const [scored, setScored] = useState(false)
   useEffect(() => {
     vocabLevel(profile!).then((lv) => drillItems(phone, lv.frontier)).then(({ words, sents }) => {
-      const list: { text: string; word?: string; sentenceId?: number; zh: string }[] = [...words.map((w) => ({ text: w.w, word: w.w, zh: w.zh.split(/[；;]/)[0] })), ...sents.map((s) => ({ text: s.en, sentenceId: s.id, zh: s.zh }))]
+      const list: { text: string; word?: string; sentenceId?: number; zh: string }[] = [...words.map((w) => ({ text: w.w, word: w.w, zh: firstMeaning(w.zh) })), ...sents.map((s) => ({ text: s.en, sentenceId: s.id, zh: s.zh }))]
       setItems(list)
       prefetch(list.map((x) => ({ text: x.text, word: x.word, sentenceId: x.sentenceId })), accent)
     })

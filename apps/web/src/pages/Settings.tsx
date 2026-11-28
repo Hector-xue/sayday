@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { SPEEDS, STYLES, useApp, type TextSize, type Theme } from '../store'
 import { cachedAudioCount, clearAudioCache } from '../lib/tts'
 import { Icon } from '../components/icons'
-import { db } from '../lib/db'
+import { db, kvGet } from '../lib/db'
 import { goalLabel } from '../lib/levels'
 import { isNative } from '../lib/speech/engine'
 import { getAi, providerOf, type AiConfig } from '../lib/ai'
@@ -18,7 +18,7 @@ import { SupportSheet } from '../components/SupportSheet'
 import { ModelPrefetchRow } from '../components/ModelPrefetch'
 import { TOPICS, getInterests, setInterests } from '../lib/interests'
 import { SyncRows } from '../components/SyncRow'
-import { exportBackup, importBackup } from '../lib/backup'
+import { autoBackup, autoBackupState, exportBackup, importBackup, type AutoBackupState } from '../lib/backup'
 import { enableQuiz, getQuizCfg, testQuiz, type QuizCfg } from '../lib/quiz'
 import { loadSfx, setSfx, sfx } from '../lib/feedback'
 
@@ -90,7 +90,12 @@ export function Settings({ onRedo, onAi, onBack }: { onRedo: (what: 'goal' | 'pl
   useEffect(() => { db.info().then((i) => setStorage(i.mode === 'opfs' ? '本机存储（OPFS）' : i.mode === 'local' ? '浏览器存储（容量有限，建议用 App）' : '临时内存（关掉就没了，请换浏览器或用 App）')) }, [])
   if (!profile) return null
 
-  const exportData = async () => { const r = await exportBackup(); if (r) toast(r) }
+  const [auto, setAuto] = useState<AutoBackupState | null>(null)
+  const [lastExport, setLastExport] = useState(0)
+  useEffect(() => { autoBackupState().then(setAuto); kvGet('last_backup', 0).then(setLastExport) }, [tick])
+  const [backingUp, setBackingUp] = useState(false)
+  const backupNow = async () => { setBackingUp(true); const r = await autoBackup(true); setBackingUp(false); setAuto(r); toast(r?.error || (r?.path ? '已备份到 ' + r.path : '还没有学习记录，不用备份')) }
+  const exportData = async () => { const r = await exportBackup(); if (r) toast(r); kvGet('last_backup', 0).then(setLastExport) }
   const importData = async (file: File) => { const r = await importBackup(file); if (r.msg) toast(r.msg); if (r.ok) setTimeout(() => location.reload(), 800) }
   const reset = async () => {
     if (!confirm('清空所有学习记录？这一步不能撤销，建议先导出备份。')) return
@@ -206,8 +211,11 @@ export function Settings({ onRedo, onAi, onBack }: { onRedo: (what: 'goal' | 'pl
         {cache && (
           <div className="set-row"><div className="k"><b>离线缓存</b><span>已下载示范音频 {cache.clips.toLocaleString()} 条{cache.used ? ` · 本机共占 ${Math.round(cache.used / 1048576)} MB（含学习记录和语音模型）` : ''}</span></div><button className="btn small quiet" disabled={!cache.clips} onClick={clearCache}>清理</button></div>
         )}
-        <div className="set-row"><div className="k"><b>导出备份</b><span>全部学习记录，JSON 文件</span></div><button className="btn small quiet" onClick={exportData}>导出</button></div>
-        <div className="set-row"><div className="k"><b>导入备份</b><span>换手机、重装后用导出的文件恢复；浏览器插件导出的收词也在这里导入</span></div><label className="btn small quiet" style={{ display: 'inline-grid', placeItems: 'center' }}>选择文件<input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importData(f) }} /></label></div>
+        {isNative && (
+          <div className="set-row"><div className="k"><b>自动备份</b><span>{auto?.error ? auto.error : auto?.ts ? `每天一份，存在 下载/Sayday · 上次：${ago(auto.ts)}` : '每天一份，存在 下载/Sayday（卸载 App 也不会删）'}</span></div><button className="btn small quiet" disabled={backingUp} onClick={backupNow}>{backingUp ? '备份中…' : '现在备份'}</button></div>
+        )}
+        <div className="set-row"><div className="k"><b>导出备份</b><span>{lastExport ? `上次导出：${ago(lastExport)}` : '全部学习记录，存成一个文件'}</span></div><button className="btn small quiet" onClick={exportData}>导出</button></div>
+        <div className="set-row"><div className="k"><b>导入备份</b><span>换手机、重装后选备份文件恢复</span></div><label className="btn small quiet" style={{ display: 'inline-grid', placeItems: 'center' }}>选择文件<input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importData(f) }} /></label></div>
         <div className="set-row"><div className="k"><b>清空记录</b><span>从头开始</span></div><button className="btn small quiet" style={{ color: 'var(--bad)' }} onClick={reset}>清空</button></div>
       </div>
 
@@ -244,4 +252,10 @@ export function Settings({ onRedo, onAi, onBack }: { onRedo: (what: 'goal' | 'pl
       {widgetsOpen && <WidgetsPage onClose={() => { setWidgetsOpen(false); systemStatus().then(setSys) }} />}
     </div>
   )
+}
+
+/** “今天” / “3 天前” */
+function ago(ts: number): string {
+  const d = Math.floor((Date.now() - ts) / 86400_000)
+  return d <= 0 ? '今天' : d === 1 ? '昨天' : `${d} 天前`
 }

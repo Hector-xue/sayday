@@ -75,6 +75,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     import('./lib/reminder').then((m) => m.reschedule()).catch(() => {})
     // 自建服务器同步（开了才有）：打开 App 拉一次别的设备的记录；有变化就重读档案、刷新页面数据
     import('./lib/sync').then((m) => m.autoSync()).then((changed) => { if (changed) { getProfile().then(setP).catch(() => {}); setTick((x) => x + 1) } }).catch(() => {})
+    // 自动备份（安卓 App，一天一次）：等首屏画完再做，不和启动抢
+    setTimeout(() => { import('./lib/backup').then((m) => m.autoBackup()).catch(() => {}) }, 4000)
     // 切到后台时也传一次（两分钟内传过就跳过）
     const onHide = () => { if (document.visibilityState === 'hidden') import('./lib/sync').then((m) => m.autoSync()).catch(() => {}) }
     document.addEventListener('visibilitychange', onHide)

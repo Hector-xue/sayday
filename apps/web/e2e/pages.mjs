@@ -4,6 +4,7 @@
 //   - 学词卡：音标是新写法（不出现 ә、ei 这种老写法），意思只留常用的
 //   - 今天页只放每天要做的；模考、雅思单项、AI、工作英语都在“专项”页签
 //   - 进步页：C1 的人“升 C2 还差 N 个词”N 不是 0；四项不到三项有分时不画雷达图
+// v0.0.37：释义按词性一行、词性写中文；常用词最常用的意思在前（will 先“将”）；难词有例句（没有人工译文的只放英文）
 // 用法: node e2e/pages.mjs <站点URL> <输出目录>
 import puppeteer from 'puppeteer-core'
 import { expect, done } from './check.mjs'
@@ -64,18 +65,24 @@ try {
   await clickText('开始')
   await p.waitForSelector('.session .step-kind')
   const learned = []
+  const examples = []
   for (let g = 0; g < 80; g++) {
     if (await p.$('.result')) break
     const kind = await p.evaluate(() => document.querySelector('.session .step-kind')?.textContent ?? '')
     if (!kind) { await sleep(300); continue }
     if (kind.startsWith('新词')) {
-      const card = await p.evaluate(() => ({ w: document.querySelector('.word-big')?.textContent, ipa: document.querySelector('.session-body .ipa')?.textContent ?? '', zh: document.querySelector('.session-body .zh-mean')?.textContent ?? '' }))
+      const card = await p.evaluate(() => ({
+        w: document.querySelector('.word-big')?.textContent, ipa: document.querySelector('.session-body .ipa')?.textContent ?? '',
+        groups: [...document.querySelectorAll('.session-body .meaning p')].map((x) => ({ pos: x.querySelector('.pos')?.textContent ?? '', sv: x.querySelector('.sv')?.textContent ?? '' })),
+        ex: document.querySelector('.session-body .example .en')?.textContent ?? '', exZh: document.querySelector('.session-body .example .zh')?.textContent ?? '',
+      }))
+      if (card.ex) examples.push(card.exZh ? 'zh' : 'en')
       if (!learned.length) {
         await shot('02-learn')
         log('第一张学词卡', JSON.stringify(card))
         expect(!/[әє]|ei\b|ai\b|:/.test(card.ipa), '音标是新写法（没有 ә、ei、: 这种老写法）', card.ipa)
-        const senses = card.zh.split(/[；;]/).map((g) => g.replace(/^[a-z]+\.\s*/i, '').split(/[,，]/).length)
-        expect(card.zh.split(/[；;]/).length <= 3 && senses.every((n, i) => n <= (i ? 2 : 3)), '意思最多三种词性、第一种三个其余两个', card.zh)
+        expect(card.groups.length >= 1 && card.groups.length <= 3 && card.groups.every((g, i) => g.sv.split('，').length <= (i ? 2 : 3)), '意思一种词性一行，最多三行，第一行三个、其余两个', card.groups)
+        expect(card.groups.every((g) => !g.pos || /^[\u4e00-\u9fff]+$/.test(g.pos)), '词性写中文，不出现 a. / vt. 这种缩写', card.groups.map((g) => g.pos))
       }
       const oneLine = await p.evaluate(() => { const el = document.querySelector('.word-big'); return el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).fontSize) * 1.7 })
       if (card.w.length >= 10 || !learned.length) expect(oneLine, `学词卡上的词一行放得下，不在词中间断开（${card.w}）`)
@@ -89,7 +96,8 @@ try {
   await sleep(1200)
   await shot('03-result')
   const ranks = learned.map((w) => rank.get(w) ?? 99999)
-  log('新学的词', learned.join(' '), '排名', ranks.join(' '))
+  log('新学的词', learned.join(' '), '排名', ranks.join(' '), '例句', examples.join(' '))
+  expect(examples.length >= Math.ceil(learned.length / 2), '第 6000 名往后的新词大多有例句（以前十个里不到两个有）', `${examples.length}/${learned.length}`)
   expect(ranks.length > 0 && Math.min(...ranks) > 3000, '定级手滑两个也不从最常用的词教起（新词都在第 3000 名以后）', Math.min(...ranks))
   expect(!(await p.$('.toast')), '结算页上没有挂着“跳过了”的提示', await p.evaluate(() => document.querySelector('.toast')?.textContent))
   await clickText('好的'); await sleep(800)
@@ -102,6 +110,19 @@ try {
   const sides = await p.evaluate(() => [...document.querySelectorAll('.list-row .side')].map((x) => x.textContent))
   expect(sides.length > 0 && sides.every((x) => x.startsWith('明天')), '词库里刚学的词标“明天”', sides.slice(0, 3))
   await shot('05-words', true)
+
+  // 词库查 will：最常用的“将”排第一（以前头一条是“n. 意志”，“aux. 将”整条被截掉了）
+  await p.type('.search', 'will'); await sleep(900)
+  await p.evaluate(() => { const r = [...document.querySelectorAll('.list-row')].find((x) => x.querySelector('b')?.textContent === 'will'); (r?.querySelector('button.main') ?? r)?.click() })
+  await p.waitForSelector('.sheet .meaning', { timeout: 5000 })
+  const will = await p.evaluate(() => [...document.querySelectorAll('.sheet .meaning p')].map((x) => [x.querySelector('.pos')?.textContent, x.querySelector('.sv')?.textContent]))
+  log('will', JSON.stringify(will))
+  expect(will[0]?.[0] === '助动词' && will[0]?.[1].startsWith('将'), 'will 的第一个意思是“助动词 将”', will[0])
+  await sleep(500)
+  await shot('05b-word-will')
+  await clickText('关闭'); await sleep(400)
+  await p.evaluate(() => { const i = document.querySelector('.search'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ''); i.dispatchEvent(new Event('input', { bubbles: true })) })
+  await sleep(300)
 
   await clickText('专项', '.tab'); await sleep(900)
   const lab = await text()

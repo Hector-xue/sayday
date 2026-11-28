@@ -3,7 +3,8 @@ import { useApp } from '../store'
 import { Icon } from '../components/icons'
 import { dailySize, dayRow, type DayRow } from '../lib/lesson'
 import { weeklyDue } from '../lib/calibrate'
-import { db } from '../lib/db'
+import { db, kvGet } from '../lib/db'
+import { isNative } from '../lib/speech/engine'
 import { getAi } from '../lib/ai'
 import { getProgress, loadSeasons, nextUp, teaserFor } from '../lib/episodes'
 import { dueCount } from '../lib/srs'
@@ -28,13 +29,21 @@ import { player, recallNow, syncHeard, type PlayState } from '../lib/listen-play
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
 
 export function Today({ onStart, onRetest, onAi, onEpisode, onSettings, onListen }: { onStart: (minimum: boolean, comeback?: boolean) => void; onRetest: () => void; onAi: (k: 'chat') => void; onEpisode: (id: { season: number; ep: number }) => void; onSettings: () => void; onListen: () => void }) {
-  const { profile, tick } = useApp()
+  const { profile, tick, toast } = useApp()
   const [d, setD] = useState<DayRow | null>(null)
   const [due, setDue] = useState(0)
   const [week, setWeek] = useState<DayRow[]>([])
   const [size, setSize] = useState<Awaited<ReturnType<typeof dailySize>> | null>(null)
   const [check, setCheck] = useState(false)
   const [retest, setRetest] = useState(false)
+  // 网页版没法自动备份：学了一阵、两周没导出过，提醒一次（App 里每天自动备份，见 lib/backup）
+  const [backupDue, setBackupDue] = useState(false)
+  useEffect(() => {
+    if (isNative) return
+    Promise.all([kvGet('last_backup', 0), db.one<{ n: number }>('SELECT COUNT(*) AS n FROM card')])
+      .then(([last, c]) => setBackupDue((c?.n ?? 0) >= 30 && Date.now() - last > 14 * 86400_000)).catch(() => {})
+  }, [tick])
+  const exportNow = async () => { const { exportBackup } = await import('../lib/backup'); toast(await exportBackup()); setBackupDue(false) }
   const [upd, setUpd] = useState<UpdateInfo | null>(null)
   useEffect(() => { checkUpdate(true).then(setUpd).catch(() => {}) }, [])
   const [ep, setEp] = useState<ReturnType<typeof nextUp> | null>(null)
@@ -120,7 +129,7 @@ export function Today({ onStart, onRetest, onAi, onEpisode, onSettings, onListen
 
       {/* 周目标：一周练 4 天算达标；不按天算连续，断一天不清零 */}
       <div className="streak-hero">
-        <div className="streak-num"><b>{wk.lit}<small>/{wk.goal}</small></b><span>{wk.met ? (wk.streak > 1 ? `本周达标 · 连续 ${wk.streak} 周` : '本周达标') : `${wk.lit ? `再练 ${wk.goal - wk.lit} 天达标` : `一周练 ${wk.goal} 天就算达标`}${wk.streak ? ` · 已连续 ${wk.streak} 周` : ''}`}</span></div>
+        <div className="streak-num"><b>{wk.lit}<small>/{wk.goal}</small></b><span>{wk.met ? '本周达标' : wk.lit ? `本周还差 ${wk.goal - wk.lit} 天` : `本周目标 ${wk.goal} 天`}{wk.streak > (wk.met ? 1 : 0) ? <em>连续 {wk.streak} 周</em> : null}</span></div>
         <div className="week">
           {week.map((w) => {
             const dt = new Date(w.date + 'T12:00:00')
@@ -218,6 +227,13 @@ export function Today({ onStart, onRetest, onAi, onEpisode, onSettings, onListen
         </div>
       )}
       {supportOpen && support && <SupportSheet state={support.s} prompted onChange={(s) => setSupport({ s, show: shouldPrompt(s, Infinity) })} onClose={() => setSupportOpen(false)} />}
+
+      {backupDue && (
+        <div className="card nudge-row" style={{ marginTop: 12 }}>
+          <div><b>该备份了</b><p className="small muted">学习记录只存在这个浏览器里，两周没导出过</p></div>
+          <button className="btn small quiet" onClick={exportNow}>导出</button>
+        </div>
+      )}
 
       {retest && (
         <div className="card" style={{ marginTop: 12 }}>

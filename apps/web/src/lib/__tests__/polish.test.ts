@@ -5,8 +5,8 @@ import { vocabFloor } from '../levels'
 import { BANDS, frontierFrom } from '../placement'
 import { frontierOf } from '../calibrate'
 import { normIpa, ipaFromCmu } from '../phones'
-import { briefZh, type Word } from '../content'
-import { mixHeard } from '../lesson'
+import { briefZh, firstMeaning, meaningGroups, pickSentence, type Sentence, type Word } from '../content'
+import { listenOptions, mixHeard } from '../lesson'
 import { pickCourse, WEAK_PER_GROUP, type HeardStat } from '../listen'
 import { tomorrowStart } from '../srs'
 
@@ -61,13 +61,33 @@ describe('音标统一成现在的写法', () => {
 })
 
 describe('学词卡上的意思只留常用的', () => {
-  it('最多三种词性，第一种三个、其余两个', () => {
-    expect(briefZh('vt. 说, 讲, 念, 说明, 指明；vi. 说, 讲；n. 意见, 发言权')).toBe('vt. 说, 讲, 念；vi. 说, 讲；n. 意见, 发言权')
-    expect(briefZh('n. 转弯, 转动, 旋转, 翻转；vt. 使旋转, 转弯, 转动；vi. 转动, 转弯, 转向；a. 甲')).toBe('n. 转弯, 转动, 旋转；vt. 使旋转, 转弯；vi. 转动, 转弯')
+  it('最多三种词性，第一种三个、其余两个；及物 / 不及物合成一组“动词”', () => {
+    expect(briefZh('vt. 说, 讲, 念, 说明, 指明；vi. 说, 讲；n. 意见, 发言权')).toBe('说，讲，念；意见，发言权')
+    expect(briefZh('n. 转弯, 转动, 旋转, 翻转；vt. 使旋转, 转弯, 转动；vi. 转动, 转弯, 转向；a. 甲')).toBe('转弯，转动，旋转；使旋转，转弯；甲')
   })
   it('括号里的逗号不拆；没有词性的也行', () => {
-    expect(briefZh('n. 拉塞尔（英国工程师, 整流器发明人）, 姓氏')).toBe('n. 拉塞尔（英国工程师, 整流器发明人）, 姓氏')
-    expect(briefZh('及其他, 等等')).toBe('及其他, 等等')
+    expect(briefZh('n. 拉塞尔（英国工程师, 整流器发明人）, 姓氏')).toBe('拉塞尔（英国工程师, 整流器发明人），姓氏')
+    expect(briefZh('及其他, 等等')).toBe('及其他，等等')
+  })
+  it('词性写成中文，不出现 a. / vt. 这种缩写；省略号换成 …', () => {
+    expect(meaningGroups('a. 易受影响的, 易感动的, 容许...的')).toEqual([{ pos: '形容词', senses: ['易受影响的', '易感动的', '容许…的'] }])
+    expect(meaningGroups('aux. 将, 愿意；n. 意志').map((g) => g.pos)).toEqual(['助动词', '名词'])
+    expect(firstMeaning('v. 说, 讲, 念, 说明；n. 意见')).toBe('说，讲，念')
+  })
+})
+
+describe('例句', () => {
+  const S = (id: number, zh: string, hard = 100): Sentence => ({ id, en: 'x'.repeat(32), zh, hard, cefr: 'A1', words: [] })
+  it('优先挑带人工中文译文的（没有才用只有英文原句的）', () => {
+    expect(pickSentence([S(1, ''), S(2, '有译文', 300)], 100)?.id).toBe(2)
+    expect(pickSentence([S(1, '')], 100)?.id).toBe(1)
+  })
+  it('听音选意思：只有英文原句的不拿来当干扰项', () => {
+    const s = { ...S(1, '答案'), en: 'I like it here.' }
+    const pool = [s, { ...S(2, ''), en: 'I like it there.' }, { ...S(3, '干扰'), en: 'We like it here.' }]
+    const r = listenOptions(s, pool, () => 0.3)
+    expect(r.options).not.toContain('')
+    expect(r.options).toContain('答案')
   })
 })
 

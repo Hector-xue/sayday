@@ -268,7 +268,7 @@ function Join({ onBack }: { onBack: () => void }) {
           </>
         ) : (
           <>
-            <p className="lead">在旧设备上打开 设置 → 导出备份，把文件传到这台设备，再在这里选它。</p>
+            <p className="lead">在这台设备上重装过：选 下载/Sayday 里的 sayday-自动备份.json。换了手机：在旧手机 设置 → 导出备份，把文件传过来再选它。</p>
             {err && <div className="err-box">{err}</div>}
           </>
         )}

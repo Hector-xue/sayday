@@ -2,7 +2,7 @@
 // 打开 App、做完练习时更新（和每日提醒重排是同一时机）；过了零点（按凌晨 4 点换日）小组件自己显示“今天还没练”
 import { db, today } from './db'
 import { dayRow } from './lesson'
-import { loadContent } from './content'
+import { firstMeaning, loadContent } from './content'
 import { currentWeek } from './rhythm'
 
 const tauri = (globalThis as any).__TAURI__?.core as { invoke: (cmd: string, args?: object) => Promise<any> } | undefined
@@ -57,7 +57,7 @@ export async function widgetData(): Promise<WidgetData> {
   const cards = await db.all<{ word: string }>('SELECT word FROM card WHERE known = 0 ORDER BY (state = 2), added DESC LIMIT 12')
   const words = cards.map((c) => byWord.get(c.word)).filter(Boolean).slice(0, 8).map((w) => {
     const ex = (sentsByWord.get(w!.w) ?? []).filter((x) => x.en.length <= 70).sort((a, b) => a.en.length - b.en.length)[0]
-    return { w: w!.w, ipa: w!.ipa, zh: w!.zh.split(/[；;]/)[0], ex: ex?.en ?? '', exZh: ex?.zh ?? '' }
+    return { w: w!.w, ipa: w!.ipa, zh: firstMeaning(w!.zh), ex: ex?.en ?? '', exZh: ex?.zh ?? '' }
   })
   let ep: WidgetData['ep'] = null
   try {

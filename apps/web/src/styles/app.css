@@ -783,3 +783,35 @@ html[data-text="xl"] :is(.page, .session, .onb, .sheet) > * { zoom: 1.2; }
 .hear-entry .ai-ico svg { width: 26px; height: 26px; }
 .hear-entry .t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 [data-style="paper"] .hear-play { background: var(--brand); box-shadow: none; }
+
+/* ---------- 单词卡（学词 / 复习 / 词库详情共用，见 components/WordParts.tsx） ---------- */
+/* 卡片内容少（没有例句、复习还没翻开）时落在屏幕中间偏上，不全挤在顶上留一大片空 */
+.study { margin-block: auto; padding-bottom: 6vh; }
+.word-head { display: grid; gap: 6px; }
+/* 播放按钮挪到音标后面了，词可以占满一行（长词照旧按字母数缩小，见 .word-big） */
+.word-head .word-big { --fit: calc((min(100vw, 560px) - 48px) / (var(--len, 1) * .62)); }
+.word-sub { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.word-sub .ipa { margin: 0; }
+.icon-btn.sm { width: 36px; height: 36px; }
+.icon-btn.sm svg { width: 18px; height: 18px; }
+/* 释义：一种词性一行，词性是一枚小标签；第一行是最常用的，字重一点，其余淡一点 */
+.meaning { display: grid; gap: 10px; margin-top: 22px; }
+.meaning p { display: flex; gap: 12px; align-items: baseline; font-size: 16px; line-height: 1.55; color: var(--soft); }
+.meaning p:first-child { font-size: 18px; font-weight: 600; color: var(--ink); }
+.meaning .pos { flex: none; min-width: 3.4em; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--soft); font-size: 12px; font-weight: 500; text-align: center; }
+.meaning .sv { flex: 1; min-width: 0; }
+.ex-play { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--soft); }
+.word-rank { font-size: 13px; color: var(--faint); margin-top: 2px; }
+
+/* 进步页：练习三个数一行，用发丝线隔开；时长小图在同一张卡里 */
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); }
+.stat-row .stat + .stat { border-left: 1px solid var(--hair); padding-left: 16px; }
+.chart-cap { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
+.skill-lv.none { color: var(--faint); background: none; font-weight: 400; padding: 0; }
+
+/* 结算页：在屏幕中间，不是顶上一坨、下面一片空 */
+.session-body.result { justify-content: center; padding-bottom: 8vh; }
+.streak-num span em { display: block; font-style: normal; color: var(--faint); font-weight: 500; }
+.nudge-row { display: flex; align-items: center; gap: 12px; }
+.nudge-row > div { flex: 1; }
+:root .list-row .main b.zh-t { font: 600 15px/1.4 var(--font); }

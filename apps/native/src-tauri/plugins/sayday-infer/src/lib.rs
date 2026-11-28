@@ -121,10 +121,10 @@ fn speak_stop<R: Runtime>(app: tauri::AppHandle<R>) -> Result<Value> {
 
 /// 导出备份写进系统“下载”目录（WebView 不处理网页触发的下载）
 #[tauri::command]
-fn save_to_downloads<R: Runtime>(app: tauri::AppHandle<R>, name: String, mime: Option<String>, data: String) -> Result<Value> {
+fn save_to_downloads<R: Runtime>(app: tauri::AppHandle<R>, name: String, mime: Option<String>, data: String, replace: Option<bool>) -> Result<Value> {
     app.state::<Infer<R>>().inner().call(
         "saveToDownloads",
-        serde_json::json!({ "name": name, "mime": mime.unwrap_or_else(|| "application/json".into()), "data": data }),
+        serde_json::json!({ "name": name, "mime": mime.unwrap_or_else(|| "application/json".into()), "data": data, "replace": replace.unwrap_or(false) }),
     )
 }
 
