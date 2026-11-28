@@ -5,6 +5,7 @@ export type Word = { w: string; rank: number; cefr: string; ipa: string; zh: str
 export const COMMON_WORDS = 12000
 export const rankLabel = (w: Word) => w.rank <= COMMON_WORDS ? `第 ${w.rank.toLocaleString()} 常用` : '大纲补充词'
 
+/** zh 为空 = 这句还没有人工中文译文（只有英文原句） */
 export type Sentence = { id: number; en: string; zh: string; hard: number; cefr: string; words: string[] }
 
 let cache: Promise<{ words: Word[]; byWord: Map<string, Word>; sents: Sentence[]; sentsByWord: Map<string, Sentence[]> }> | null = null
@@ -29,12 +30,15 @@ export function loadContent() {
   return cache
 }
 
-/** 给一个词挑例句：优先句子里其他词都不比这个词难、长度适中的 */
+/**
+ * 给一个词挑例句：优先带人工中文译文的（难一点的词常常只有英文原句，见 content/build_content.py），
+ * 再优先句子里其他词都不比这个词难、长度适中的
+ */
 export function pickSentence(sents: Sentence[] | undefined, rank: number, avoid = new Set<number>()): Sentence | undefined {
   if (!sents?.length) return undefined
   const ok = sents.filter((s) => !avoid.has(s.id))
   const pool = ok.length ? ok : sents
-  return [...pool].sort((a, b) => Math.max(0, a.hard - rank) - Math.max(0, b.hard - rank) || Math.abs(a.en.length - 32) - Math.abs(b.en.length - 32))[0]
+  return [...pool].sort((a, b) => Number(!a.zh) - Number(!b.zh) || Math.max(0, a.hard - rank) - Math.max(0, b.hard - rank) || Math.abs(a.en.length - 32) - Math.abs(b.en.length - 32))[0]
 }
 
 /** 点词查义：句子里的词形 → 词表词条（缩写拆开、常见词尾还原；查不到返回 undefined） */
@@ -73,14 +77,35 @@ function splitSenses(s: string): string[] {
   return out.filter(Boolean)
 }
 
-/**
- * 学词卡上只放常用的意思：最多三种词性，第一种留三个意思、其余各留两个。
- * 词典原文一个词能列二三十个意思（turn 有 n./vt./vi. 共 30 多个），记的时候反而抓不住重点；词库详情页还是全部显示
- */
-export function briefZh(zh: string): string {
-  return zh.split(/[；;]/).map((g) => g.trim()).filter(Boolean).slice(0, 3).map((g, i) => {
-    const m = g.match(/^([a-z]+\.)\s*([\s\S]*)$/i)
-    const senses = splitSenses(m ? m[2] : g).slice(0, i === 0 ? 3 : 2)
-    return (m ? `${m[1]} ` : '') + senses.join(', ')
-  }).join('；')
+// 词典的词性缩写 → 中文（卡片上不放 a. / vt. 这种缩写；和听学念的“形容词、动词”一致）
+const POS_ZH: Record<string, string> = {
+  n: '名词', v: '动词', vt: '动词', vi: '动词', a: '形容词', adj: '形容词', adv: '副词', aux: '助动词', prep: '介词', conj: '连词',
+  pron: '代词', art: '冠词', int: '感叹词', interj: '感叹词', num: '数词', abbr: '缩写', pl: '复数',
 }
+
+export type MeaningGroup = { pos: string; senses: string[] }
+
+/**
+ * 释义拆成“词性 + 意思”几组（内容包里已按这个词实际最常用的用法排好，见 content/build_content.py）。
+ * brief = 学词卡上只放常用的：最多三种词性，第一种留三个意思、其余各留两个——
+ * 词典一个词能列二三十个意思，记的时候反而抓不住重点；词库详情页还是全部显示
+ */
+export function meaningGroups(zh: string, brief = false): MeaningGroup[] {
+  const out: MeaningGroup[] = []
+  for (const g of zh.split(/[；;]/).map((x) => x.trim()).filter(Boolean)) {
+    const m = g.match(/^([a-z]+)\.\s*([\s\S]*)$/i)
+    const pos = (m && POS_ZH[m[1].toLowerCase()]) || ''
+    const senses = splitSenses(pos ? m![2] : g).map((x) => x.replace(/\.{2,}/g, '…'))
+    if (!senses.length) continue
+    // 老数据 vt. / vi. 分两行：同一个词性合成一组
+    const same = pos ? out.find((x) => x.pos === pos) : undefined
+    if (same) { for (const x of senses) if (!same.senses.includes(x)) same.senses.push(x) }
+    else out.push({ pos, senses })
+  }
+  return brief ? out.slice(0, 3).map((x, i) => ({ pos: x.pos, senses: x.senses.slice(0, i === 0 ? 3 : 2) })) : out
+}
+
+/** 一行纯文字的常用意思（列表、小组件）：“说，讲，念；意见，发言权” */
+export const briefZh = (zh: string) => meaningGroups(zh, true).map((x) => x.senses.join('，')).join('；')
+/** 最常用的那几个意思：“说，讲，念” */
+export const firstMeaning = (zh: string) => (meaningGroups(zh, true)[0]?.senses ?? []).join('，')

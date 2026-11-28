@@ -212,3 +212,8 @@
 [data-style="paper"] .tab svg { stroke-width: 1.4; }
 [data-style="paper"] .word-pop, [data-style="paper"] .word-pop::after { border-color: var(--ink); }
 [data-style="paper"] .word-pop { border-radius: 4px; }
+
+/* 单词卡新结构（v0.0.37，components/WordParts）：释义上面一道细线，词性是描边的小标签，像读本里的词性注 */
+[data-style="paper"] .word-head .ipa { margin: 0; }
+[data-style="paper"] .meaning { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
+[data-style="paper"] .meaning .pos { background: none; border: 1px solid var(--hair); border-radius: 3px; color: var(--soft); }

@@ -70,7 +70,8 @@ npx vitest run                         # 单元测试；e2e/ 下是端到端脚�
 | [charsiu/en_w2v2_ctc_libris_and_cv](https://huggingface.co/charsiu/en_w2v2_ctc_libris_and_cv) | 音素识别模型（不在仓库内，需自行下载）；论文 Zhu et al., *Phone-to-audio alignment without text*, ICASSP 2022 | 模型页未标注；项目代码 MIT，**正式发版前需确认** |
 | [CMUdict](https://github.com/cmusphinx/cmudict) | 发音词典 | BSD，见 `packages/speech/cmudict.LICENSE` |
 | [ECDICT](https://github.com/skywind3000/ECDICT) | 词表、释义、音标、词频、考试标签（`content/pack/words.json`） | MIT |
-| [Tatoeba](https://tatoeba.org)（经 [manythings.org](https://www.manythings.org/anki/) 打包的中英句对） | 例句（`content/pack/sentences.json`，每句保留 Tatoeba 原句号） | CC BY 2.0 FR |
+| [Tatoeba](https://tatoeba.org)（英文句子和人工中文译文；早期一批经 [manythings.org](https://www.manythings.org/anki/) 打包） | 例句（`content/pack/sentences.json`，每句保留 Tatoeba 原句号；没有人工译文的只放英文原句） | CC BY 2.0 FR |
+| [Brown 语料库](https://www.nltk.org/nltk_data/)（NLTK 版） | 只用来统计每个词各词性的使用比例，给释义排序（不分发语料） | — |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（[ONNX 版](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX)） | 示范读音合成：预置音频与音频包（`content/audio`）由它生成 | Apache-2.0 |
 | [Moonshine base](https://huggingface.co/UsefulSensors/moonshine-base)（[ONNX 版](https://huggingface.co/onnx-community/moonshine-base-ONNX)） | 离线语音识别（说话输入、口语模考、MCP 转写），首次使用时下载 | MIT |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) / [Newsreader](https://github.com/productiontype/Newsreader) / [Noto Serif SC](https://github.com/notofonts/noto-cjk)（子集） | 界面字体（随包离线使用，许可证在 `apps/web/public/licenses/`） | SIL OFL 1.1 |

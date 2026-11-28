@@ -228,3 +228,54 @@
 [data-style="marker"] .egg-mark { background: var(--mark); color: var(--on-mark); }
 [data-style="marker"] .place.on { background: var(--mark-soft); box-shadow: none; }
 [data-style="marker"] .mock-steps li.done { background: var(--mark-soft); }
+
+/* ================= 精修（v0.0.37）：少一点“喊”，多一点留白和层次 =================
+   - 字重降一档：大标题 800 → 700，卡片标题 / 列表标题 600；大字轻、小字稳
+   - 卡片不用投影，用一圈发丝线；只有“今日练习”这张主卡稍微浮起来一点
+   - 荧光黄只留给正在学的词、完成的标记、选中的那一项；“还没有”的数值不划荧光
+   - 虚线全换实线；小标题是一行淡色小字，不和卡片标题抢 */
+:root[data-style="marker"] { --hair: rgba(20, 20, 19, .08); --shadow: 0 0 0 1px var(--hair); --r: 20px; }
+[data-style="marker"] h1, [data-style="marker"] h2, [data-style="marker"] h3 { font-weight: 700; }
+[data-style="marker"] .page-head h1 { font-size: 30px; }
+[data-style="marker"] .section-title { font-size: 13px; font-weight: 600; color: var(--soft); letter-spacing: .06em; margin: 30px 4px 10px; }
+[data-style="marker"] .card.raised { box-shadow: 0 0 0 1px var(--hair), 0 18px 40px -28px rgba(20, 20, 19, .28); }
+[data-style="marker"] .list-row .main b { font: 600 17px var(--display); }
+[data-style="marker"] .set-row .k b { font-weight: 600; }
+[data-style="marker"] .btn { font-weight: 600; }
+[data-style="marker"] .btn.primary { box-shadow: none; min-height: 54px; font-size: 16px; }
+[data-style="marker"] .ai-card { padding: 18px; }
+[data-style="marker"] .ai-card b { font-size: 16px; font-weight: 600; }
+[data-style="marker"] .ai-card .ai-ico { width: 36px; height: 36px; }
+[data-style="marker"] .ai-card .ai-ico svg { width: 19px; height: 19px; }
+
+/* 今天 */
+[data-style="marker"] .streak-num b { font: 700 52px/.95 var(--display); }
+[data-style="marker"] .streak-num span { font-weight: 600; font-size: 13px; white-space: nowrap; margin-top: 8px; max-width: none; }
+[data-style="marker"] .streak-hero .week .dot { width: 28px; height: 28px; font-weight: 600; }
+[data-style="marker"] .week .dot.today { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+[data-style="marker"] .today-card > div > b { font-size: 20px !important; font-weight: 700; }
+[data-style="marker"] .today-list { margin: 14px 0 22px; }
+[data-style="marker"] .today-list li { border-bottom: 1px solid var(--hair); padding: 14px 0; }
+[data-style="marker"] .today-list .ico { width: 36px; height: 36px; }
+[data-style="marker"] .today-list .ico svg { width: 18px; height: 18px; }
+[data-style="marker"] .today-list .t b { font-size: 16px; font-weight: 600; }
+[data-style="marker"] .today-list .n { font: 600 16px var(--num); color: var(--soft); }
+[data-style="marker"] .today-list li.done .n { color: var(--ink); }
+[data-style="marker"] .ep-today b.en { font: 700 26px/1.12 var(--display) !important; }
+
+/* 单词卡：词是主角（荧光笔划出来），音标和发音跟在下面，释义按词性一行一行 */
+[data-style="marker"] .word-big { font-weight: 700; }
+[data-style="marker"] .word-head .ipa { font: 500 17px var(--display); margin: 0; }
+[data-style="marker"] .meaning .pos { background: var(--surface-2); color: var(--soft); border-radius: 99px; }
+[data-style="marker"] .example { padding: 18px 18px 14px; border-radius: 18px; margin-top: 24px; }
+[data-style="marker"] .example .en { font: 500 20px/1.45 var(--serif); }
+[data-style="marker"] .grade button, [data-style="marker"] .opt { border-radius: 16px; }
+
+/* 进步 / 结算：数字 700，不再一律 800 */
+[data-style="marker"] .stat b { font: 700 28px/1.15 var(--num); }
+[data-style="marker"] .skill-lv { font: 700 18px var(--num); }
+[data-style="marker"] .skill-lv.none { background: none; color: var(--faint); font-weight: 400; padding: 0; }
+[data-style="marker"] .ring b, [data-style="marker"] .band-rows b { font-weight: 700; }
+[data-style="marker"] .result-tiles > div { border: 0; box-shadow: var(--shadow); }
+[data-style="marker"] .result-tiles b { font-weight: 700; }
+[data-style="marker"] .q { border-bottom-style: solid; }

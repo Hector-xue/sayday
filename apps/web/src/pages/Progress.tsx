@@ -127,7 +127,7 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
 
       <p className="section-title">声音日记</p>
       <button className="card ai-card wide" onClick={() => setVd((v) => ({ ...v, open: true }))}>
-        <b>{vd.mine ? '本周录过了' : '本周还没录'}</b><span>每周读一遍同一段话，几周后和第一周对着听，最直观的进步</span>
+        <b>{vd.mine ? '本周录过了' : '本周还没录'}</b><span>每周读同一段话，几周后和第一周对着听</span>
       </button>
       {vd.open && <VoiceDiary onClose={() => { setVd({ open: false, mine: null }); thisWeek().then((mine) => setVd({ open: false, mine })) }} />}
 
@@ -146,11 +146,11 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
       <p className="section-title">分项</p>
       <div className="list">
         <div className="set-row"><div className="k"><b>词汇</b><span>约 {lv.vocab.toLocaleString()} 词 · 每学会一个词都算上</span></div><b className="skill-lv">{lv.cefr}</b></div>
-        <div className="set-row"><div className="k"><b>听力</b><span>{ll && ll.cefr ? `听音选义 ${ll.n} 题，正确率 ${Math.round(ll.acc * 100)}%` : (ll?.n ?? 0) >= 6 ? `做了 ${ll!.n} 题，正确率 ${Math.round(ll!.acc * 100)}%，某一档稳定答对七成就出结果` : `每天练习里的听力题，再做 ${6 - (ll?.n ?? 0)} 题以上出结果`}</span></div><b className="skill-lv">{ll?.cefr ?? '—'}</b></div>
-        <div className="set-row"><div className="k"><b>口语（模考）</b><span>{mock ? `${new Date(mock.ts).toLocaleDateString()} · ${mock.band !== null ? 'AI 四项评分' : `流利 ${mock.fc ?? '—'} · 发音 ${mock.p ?? '—'}（参考）`}` : '在“专项 → 口语模考”里考一次'}</span></div><b className="skill-lv">{mock?.band?.toFixed(1) ?? '—'}</b></div>
+        <div className="set-row"><div className="k"><b>听力</b><span>{ll && ll.cefr ? `听音选义 ${ll.n} 题，正确率 ${Math.round(ll.acc * 100)}%` : (ll?.n ?? 0) >= 6 ? `做了 ${ll!.n} 题，正确率 ${Math.round(ll!.acc * 100)}%，某一档稳定答对七成就出结果` : `每天练习里的听力题，再做 ${6 - (ll?.n ?? 0)} 题以上出结果`}</span></div><Lv v={ll?.cefr} /></div>
+        <div className="set-row"><div className="k"><b>口语（模考）</b><span>{mock ? `${new Date(mock.ts).toLocaleDateString()} · ${mock.band !== null ? 'AI 四项评分' : `流利 ${mock.fc ?? '—'} · 发音 ${mock.p ?? '—'}（参考）`}` : '在“专项 → 口语模考”里考一次'}</span></div><Lv v={mock?.band?.toFixed(1)} /></div>
         {(pb.r || pb.l) && <div className="set-row"><div className="k"><b>雅思听力 / 阅读</b><span>最近几次练习按比例折算{pb.l ? ` · 听力 ${pb.l.n} 题` : ''}{pb.r ? ` · 阅读 ${pb.r.n} 题` : ''}</span></div><b className="skill-lv">{pb.l?.band.toFixed(1) ?? '—'} / {pb.r?.band.toFixed(1) ?? '—'}</b></div>}
-        <div className="set-row"><div className="k"><b>写作</b><span>{wband ? `${new Date(wband.ts).toLocaleDateString()} · AI 四项评分` : (profile.goal.kind === 'ielts' ? '在“专项 → 写作”写一篇' : '在“专项 → 全真模考”里单练写作')}</span></div><b className="skill-lv">{wband?.band.toFixed(1) ?? '—'}</b></div>
-        <div className="set-row"><div className="k"><b>发音</b><span>{st.recentScore !== null ? '最近 20 句跟读的平均分' : '跟读几句就有'}</span></div><b className="skill-lv">{st.recentScore ?? '—'}</b></div>
+        <div className="set-row"><div className="k"><b>写作</b><span>{wband ? `${new Date(wband.ts).toLocaleDateString()} · AI 四项评分` : (profile.goal.kind === 'ielts' ? '在“专项 → 写作”写一篇' : '在“专项 → 全真模考”里单练写作')}</span></div><Lv v={wband?.band.toFixed(1)} /></div>
+        <div className="set-row"><div className="k"><b>发音</b><span>{st.recentScore !== null ? '最近 20 句跟读的平均分' : '跟读几句就有'}</span></div><Lv v={st.recentScore} /></div>
       </div>
 
       <p className="section-title">词汇阶梯</p>
@@ -168,15 +168,13 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
       </div>
 
       <p className="section-title">练习</p>
-      <div className="stat-grid">
-        <div className="card stat"><b>{st.days}</b><span>练习过的天数</span></div>
-        <div className="card stat"><b>{lv.learned}</b><span>记住的新词</span></div>
-        <div className="card stat"><b>{st.reviews}</b><span>次复习</span></div>
-        <div className="card stat"><b>{st.recentScore ?? '—'}</b><span>最近跟读平均分</span></div>
-      </div>
-
-      <div className="card" style={{ marginTop: 12 }}>
-        <p className="small muted">最近 7 天练习时长（分钟）</p>
+      <div className="card">
+        <div className="stat-row">
+          <div className="stat"><b>{st.days}</b><span>练习天数</span></div>
+          <div className="stat"><b>{lv.learned}</b><span>记住的新词</span></div>
+          <div className="stat"><b>{st.reviews}</b><span>复习次数</span></div>
+        </div>
+        <p className="small muted chart-cap">最近 7 天练习时长（分钟）</p>
         <div className="chart">
           {days.map((d) => (
             <div className="col" key={d.date}><i style={{ height: `${(d.seconds / 60 / maxMin) * 100}%` }} /><span>{d.date.slice(8)}</span></div>
@@ -184,9 +182,10 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
         </div>
       </div>
 
+      {weak.length > 0 && <>
       <p className="section-title">发音弱项</p>
       <div className="card">
-        {weak.length === 0 ? <p className="small muted">跟读多几句就能看出来（每个音至少练 5 次）。</p> : (
+        {(
           <ul className="tips" style={{ margin: 0, background: 'none', padding: 0 }}>
             {weak.map((w) => (
               <li key={w.phone}><b>/{ipa(w.phone)}/</b>{HINT[w.phone] ?? '多听示范，注意口型'}<span className="faint small"> · 练过 {w.n} 次，{Math.round((w.bad / w.n) * 100)}% 没读准</span></li>
@@ -195,10 +194,12 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
         )}
         {trend.length > 1 && <p className="small muted" style={{ marginTop: 12 }}>跟读分数：{trend.map((t) => Math.round(t.avg)).join(' → ')}</p>}
       </div>
+      </>}
 
+      {pairs.length > 0 && <>
       <p className="section-title">录音对比</p>
       <div className="card">
-        {pairs.length === 0 ? <p className="small muted">同一句读过两次以上（隔几天再遇到时），这里能听到第一次和最近一次的差别。</p> : (
+        {(
           <div className="pairs">
             {pairs.map((p) => (
               <div className="pair" key={p.text}>
@@ -213,6 +214,7 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
           </div>
         )}
       </div>
+      </>}
 
       {hist.length > 0 && (
         <>
@@ -226,4 +228,9 @@ export function Progress({ onSettings }: { onSettings: () => void }) {
       )}
     </div>
   )
+}
+
+/** 分项右边的水平 / 分数：还没有的显示一条淡灰的“—”（不划荧光） */
+function Lv({ v }: { v?: string | number | null }) {
+  return <b className={v == null ? 'skill-lv none' : 'skill-lv'}>{v ?? '—'}</b>
 }

@@ -153,7 +153,7 @@ export const phoneOfDay = (weak: string[], date = today()) => weak.length ? weak
 
 /** 听音选义：同档、长度相近的另外两句的译文做干扰项 */
 export function listenOptions(s: Sentence, pool: Sentence[], rnd = Math.random): { options: string[]; answer: number } {
-  const near = pool.filter((x) => x.id !== s.id && x.cefr === s.cefr && x.zh !== s.zh && Math.abs(x.en.length - s.en.length) <= Math.max(8, s.en.length * 0.4))
+  const near = pool.filter((x) => x.id !== s.id && x.zh && x.cefr === s.cefr && x.zh !== s.zh && Math.abs(x.en.length - s.en.length) <= Math.max(8, s.en.length * 0.4))
   const picks: string[] = []
   while (picks.length < 2 && near.length) {
     const x = near.splice(Math.floor(rnd() * near.length), 1)[0]
@@ -171,7 +171,8 @@ async function pickListens(n: number, vocabCefr: Cefr, used: Set<number>): Promi
   const target = await listenTarget(vocabCefr)
   const heard = new Set((await db.all<{ sentence_id: number }>('SELECT sentence_id FROM listen_log')).map((r) => r.sentence_id))
   // 太短的句子听不出水平，太长的手机上读选项累
-  const pool = sents.filter((s) => s.cefr === target && !heard.has(s.id) && !used.has(s.id) && s.en.length >= 18 && s.en.length <= 80)
+  // 听音选意思要中文译文：只有英文原句的不出这道题
+  const pool = sents.filter((s) => s.cefr === target && s.zh && !heard.has(s.id) && !used.has(s.id) && s.en.length >= 18 && s.en.length <= 80)
   const out: Step[] = []
   const match = topicMatcher(await getInterests())
   while (out.length < n && pool.length) {
@@ -270,6 +271,8 @@ export async function markDay(patch: Partial<Pick<DayRow, 'new_words' | 'shadows
   else import('./widget').then((m) => m.updateWidget()).catch(() => {})
   // 做完一组：把这台设备的新记录传上去（开了同步才会真的传）
   if (patch.done) import('./sync').then((m) => m.autoSync(true)).catch(() => {})
+  // 做完一组：顺手自动备份（安卓 App，一天一次）
+  if (patch.done) import('./backup').then((m) => m.autoBackup()).catch(() => {})
 }
 
 export async function recentDays(n = 7): Promise<DayRow[]> {

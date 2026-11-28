@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useApp } from '../store'
 import { db, today } from '../lib/db'
 import { briefZh, loadContent, pickSentence, rankLabel, type Word } from '../lib/content'
-import { PlayButton } from '../components/PlayButton'
+import { Example, Meaning, WordHead } from '../components/WordParts'
 import { State, addCard } from '../lib/srs'
 import { BOOKS, bookName, inBook } from '../lib/books'
 import { Sheet } from '../components/Sheet'
@@ -74,7 +74,7 @@ export function Words() {
     <div className="page fade-in">
       <div className="page-head"><h1>词库</h1><span className="small muted">共 {rows.length - groups.known.length} 个在学</span></div>
       <button className="card ai-card wide dictation-card" onClick={() => setDict10(true)}>
-        <b>听写</b><span>听音、看意思，写出 10 个学过的词。光认得不够，还要写得出来</span>
+        <b>听写</b><span>听音写出 10 个学过的词</span>
       </button>
       {dict10 && <Dictation onClose={() => setDict10(false)} />}
 
@@ -91,7 +91,7 @@ export function Words() {
             <p className="small muted" style={{ marginTop: 8 }}>已学 {bookLearned.toLocaleString()} / {bookWords.length.toLocaleString()} · 掌握 {bookMastered.toLocaleString()}</p>
           </>
         ) : (
-          <p className="small muted" style={{ marginTop: 8 }}>新词按常用程度、从你的水平往上排{profile?.goal.kind === 'ielts' ? '，雅思词优先' : ''}。要按考试大纲背，选一本词书。</p>
+          <p className="small muted" style={{ marginTop: 8 }}>从你的水平往上，按常用程度排{profile?.goal.kind === 'ielts' ? '，雅思词优先' : ''}</p>
         )}
       </div>
       <input className="search" placeholder="搜英文或中文" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -108,7 +108,7 @@ export function Words() {
             const w = byWord.get(r.word)
             return (
               <button className="list-row" key={r.word} onClick={() => w && setOpen(w)}>
-                <div className="main"><b>{r.word}</b><span>{w?.zh ?? ''}</span></div>
+                <div className="main"><b>{r.word}</b><span>{w ? briefZh(w.zh) : ''}</span></div>
                 <div className="side">{r.known ? '' : nextLabel(r.due)}{r.lapses ? <><br />忘过 {r.lapses} 次</> : null}</div>
               </button>
             )
@@ -151,12 +151,10 @@ export function Words() {
       {browse && book && <BookBrowser words={bookWords} status={status} title={bookName(book)} onOpen={(w) => setOpen(w)} onAdd={addWord} onClose={() => setBrowse(false)} />}
       {open && profile && (
         <Sheet onClose={() => setOpen(null)}>
-            <div className="row"><div className="word-big" style={{ ['--len' as string]: open.w.length, ['--max' as string]: '36px' }}>{open.w}</div><div className="spacer" /><PlayButton text={open.w} clip={{ text: open.w, word: open.w }} accent={profile.accent} /></div>
-            <p className="ipa">{open.ipa ? `/${open.ipa}/ · ` : ''}{rankLabel(open)} · {open.cefr}</p>
-            <p className="zh-mean">{open.zh}</p>
-            {(() => { const s = pickSentence(sents?.get(open.w), open.rank); return s ? (
-              <div className="example"><p className="en">{s.en}</p><p className="zh">{s.zh}</p><div className="row" style={{ marginTop: 10 }}><PlayButton text={s.en} clip={{ text: s.en, sentenceId: s.id }} accent={profile.accent} label="听例句" /></div></div>
-            ) : null })()}
+            <WordHead w={open.w} ipa={open.ipa} accent={profile.accent} max={40} />
+            <p className="word-rank">{rankLabel(open)} · {open.cefr}</p>
+            <Meaning zh={open.zh} />
+            <Example s={pickSentence(sents?.get(open.w), open.rank)} word={open.w} accent={profile.accent} />
             <button className="btn quiet block" style={{ marginTop: 18 }} onClick={() => setOpen(null)}>关闭</button>
         </Sheet>
       )}

@@ -10,6 +10,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.SystemClock
 import android.content.ActivityNotFoundException
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
@@ -69,6 +70,8 @@ class SaveArgs {
   var mime: String = "application/json"
   /** 文件内容的 base64 */
   lateinit var data: String
+  /** 覆盖这个 App 之前写过的同名文件（自动备份用，不越攒越多）；找不到（比如重装过）就新建 */
+  var replace: Boolean = false
 }
 
 @InvokeArg
@@ -635,13 +638,24 @@ class InferPlugin(private val activity: Activity) : Plugin(activity) {
       val bytes = Base64.decode(args.data, Base64.DEFAULT)
       val where: String
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        val values = ContentValues().apply {
+        val resolver = activity.contentResolver
+        val dir = Environment.DIRECTORY_DOWNLOADS + "/Sayday"
+        var uri: Uri? = null
+        if (args.replace) {
+          // 只查得到本 App 自己写的文件（不用存储权限）；RELATIVE_PATH 存的时候带结尾的斜杠
+          resolver.query(
+            MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Downloads._ID),
+            "${MediaStore.Downloads.DISPLAY_NAME}=? AND ${MediaStore.Downloads.RELATIVE_PATH} IN (?, ?)",
+            arrayOf(args.name, "$dir/", dir), null
+          )?.use { c -> if (c.moveToFirst()) uri = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0)) }
+        }
+        val target = uri ?: resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply {
           put(MediaStore.Downloads.DISPLAY_NAME, args.name)
           put(MediaStore.Downloads.MIME_TYPE, args.mime)
-          put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Sayday")
-        }
-        val uri = activity.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException("无法创建文件")
-        activity.contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+          put(MediaStore.Downloads.RELATIVE_PATH, dir)
+        }) ?: throw IllegalStateException("无法创建文件")
+        // "wt"：覆盖时先截断，不然新内容比旧的短，文件尾巴会留着旧内容
+        resolver.openOutputStream(target, "wt")!!.use { it.write(bytes) }
         where = "下载/Sayday/" + args.name
       } else {
         // 安卓 9 及以下：写到 App 自己的外部目录（不用存储权限）
