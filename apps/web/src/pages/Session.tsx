@@ -327,7 +327,8 @@ function Result({ steps, tally, seconds, settle, onDone }: { steps: Step[]; tall
       <div className="session-body result">
         <div className="fade-in">
           <div className="done-mark" aria-hidden><Icon.sprout /></div>
-          <h2>{verdict(s)}</h2>
+          {/* 按逗号分段、每段整体换行：不在“错 / 了的”中间断开 */}
+          <h2>{verdict(s).split(/(?<=[，,])/).map((x, i) => <span key={i} className="phrase">{x}</span>)}</h2>
           <p className="small muted">{kinds}</p>
           <div className="result-tiles">
             <div><b>{s.minutes}<small>分钟</small></b><span>用时</span></div>

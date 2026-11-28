@@ -815,3 +815,6 @@ html[data-text="xl"] :is(.page, .session, .onb, .sheet) > * { zoom: 1.2; }
 .nudge-row { display: flex; align-items: center; gap: 12px; }
 .nudge-row > div { flex: 1; }
 :root .list-row .main b.zh-t { font: 600 15px/1.4 var(--font); }
+/* 词头里的词只占自己那么宽（荧光笔那一笔不拉满整行） */
+.word-head .word-big { justify-self: start; max-width: 100%; }
+.result h2 .phrase { display: inline-block; }
