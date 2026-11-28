@@ -1,0 +1,25 @@
+/* 日日说官网 · Ivyea 全系列统一视觉（2026-11-28）
+   结构和交互沿用 site.css / site.js，这里只把颜色、字体换成 Ivyea Kit 的常春藤绿，
+   荧光笔从黄色换成嫩芽绿。html 上固定 data-theme="light"，官网一律浅色。 */
+:root{
+  --bg:var(--ik-paper);--bg2:var(--ik-paper);--surface:#fcfdfa;--surface-2:rgba(252,253,250,.82);
+  --ink:var(--ik-ink);--soft:var(--ik-ink-2);--faint:var(--ik-ink-3);--hair:var(--ik-line);
+  --brand:var(--ik-ivy);--brand-2:var(--ik-ivy);--navy:var(--ik-ink);
+  --sun:#d6e4b6;--sun-ink:var(--ik-ink);--mark:#d6e4b6;--on-mark:var(--ik-ink);
+  --shadow:0 1px 0 rgba(22,27,18,.03),0 30px 60px -36px rgba(38,59,25,.42);
+  --font:var(--ik-sans);--serif:var(--ik-serif);--display:var(--ik-sans);
+  --hl:linear-gradient(transparent 56%,var(--mark) 56%,var(--mark) 92%,transparent 92%);
+}
+body{background:var(--ik-paper);font-family:var(--ik-sans)}
+main{position:relative;isolation:isolate;padding-top:var(--ik-top-h)}
+main>.ik-field{position:absolute;top:0;left:0;width:100%;height:min(100vh,980px);z-index:-1}
+main::before{content:"";position:absolute;left:0;right:0;top:calc(min(100vh,980px) - 220px);height:220px;z-index:-1;background:linear-gradient(transparent,var(--ik-paper));pointer-events:none}
+h1,h2{font-weight:500}
+h1{font-size:clamp(38px,4.9vw,74px);line-height:1.1}
+h2{font-size:clamp(28px,3.6vw,48px);line-height:1.16}
+.btn.primary,.btn.dark{background:var(--ik-ivy);color:#fff;border-color:var(--ik-ivy)}
+.btn.primary:hover,.btn.dark:hover{background:var(--ik-ivy-deep)}
+.credits{margin:clamp(56px,7vw,96px) auto 28px;font-size:13px;color:var(--ik-ink-3)}
+.credits a{color:var(--ik-ivy);border-bottom:1px solid rgba(61,90,42,.3)}
+/* site.css 里有一条裸 footer 规则（窄条 + flex），这里整条还原成 Kit 页脚 */
+footer.ik-foot{max-width:none;margin:0;padding:clamp(72px,9vw,120px) 0 36px;display:block;gap:0;font-size:16px;color:var(--ik-ink);border-top:1px solid var(--ik-line)}
