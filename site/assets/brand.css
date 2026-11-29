@@ -23,3 +23,7 @@ h2{font-size:clamp(28px,3.6vw,48px);line-height:1.16}
 .credits a{color:var(--ik-ivy);border-bottom:1px solid rgba(61,90,42,.3)}
 /* site.css 里有一条裸 footer 规则（窄条 + flex），这里整条还原成 Kit 页脚 */
 footer.ik-foot{max-width:none;margin:0;padding:clamp(72px,9vw,120px) 0 36px;display:block;gap:0;font-size:16px;color:var(--ik-ink);border-top:1px solid var(--ik-line)}
+/* 深色卡片（离线流程最后一步、安卓下载）：底色用常春藤，标题单独一行，荧光笔压暗一点，白字才看得清 */
+.step.hot,.dl.main{background:var(--ik-ivy);box-shadow:0 20px 40px -24px rgba(38,59,25,.6)}
+.step.hot b,.dl.main b{display:table;background:linear-gradient(transparent 64%,rgba(185,204,152,.42) 64%,rgba(185,204,152,.42) 94%,transparent 94%);margin-bottom:6px}
+.step.hot span,.dl.main span{display:block}
