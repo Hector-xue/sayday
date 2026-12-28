@@ -1,11 +1,21 @@
-# 每个 PR、每次推 main：类型检查 + 单元测试（网页 / MCP / 机器人 / 同步服务）+ 端到端（做题手感、面对面同步、浏览器插件）。
+# PR 或推送 main（纯文档除外）：类型检查 + 单元测试（网页 / MCP / 机器人 / 同步服务）+ 端到端（做题手感、面对面同步、浏览器插件）。
 # 端到端脚本里有断言，任何一项不对退出码为 1；失败时截图挂在 artifact 上。
 # 浏览器插件那项要用 Chrome for Testing（正式版 Chrome 137 起自动化里不让装未打包插件），本机跑不了，所以放在这里跑。
 name: ci
 
 on:
   pull_request:
+    paths-ignore: &docs
+      - 'README*.md'
+      - 'docs/**/*.md'
+      - 'docs/**/*.png'
+      - 'docs/**/*.jpg'
+      - 'docs/**/*.jpeg'
+      - 'docs/**/*.webp'
+      - 'docs/**/*.gif'
+      - 'docs/**/*.svg'
   push:
+    paths-ignore: *docs
     branches: [main]
   workflow_dispatch:
 
