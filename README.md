@@ -1,84 +1,60 @@
-<img src="assets/brand/icon-192.png" width="72" alt="日日说">
+[![日日说 Sayday](docs/brand/cover.webp)](https://sayday.ivyea.com/)
+
+简体中文 · [English](README_EN.md)　 [下载 v0.0.37 预发布版](https://github.com/Hector-xue/sayday/releases/tag/v0.0.37) · [看 18 秒实录](https://sayday.ivyea.com/#preview) · [更新说明](docs/release-notes/v0.0.37.md)
 
 # 日日说 Sayday
 
-一个让人能坚持下去的英语学习软件：离线可用、AI 可插拔、带逐音素的发音纠正。网页和手机 App 共用一套代码。
+**听懂一句英语，再把它说出来。** 日日说为中文母语学习者安排每天的复习、听力和跟读。先听一遍，再对照原句录音，找出需要重练的音。备好资源后可离线练习，AI 陪练按需接入。代码以 [MIT](LICENSE) 开源，应用仍在预发布阶段。
 
-能做什么：定级与持续校准 → 每日一课（FSRS 复习 + 新词 + 听写 + 听力 + 跟读打分）→ 听学（戴上耳机像听歌一样，老师读单词、拼写、讲意思和例句，锁屏接着播）→ 原创剧集四季（A2→C1，带分支）→ 发音实验室（最小对立、口型图、语调曲线）→ 雅思四项专练与全真模考 → 工作英语 → 接上你自己的 AI 后的陪练 Emma、日记和写作批改。
-
-<p>
-<img src="site/assets/shots/marker-today.webp" width="190" alt="今天">
-<img src="site/assets/shots/marker-shadow.webp" width="190" alt="跟读打分">
-<img src="site/assets/shots/marker-episodes.webp" width="190" alt="剧集">
-<img src="site/assets/shots/paper-reading.webp" width="190" alt="雅思阅读（纸与墨）">
+<p align="center">
+  <img src="docs/demo/today.webp" width="39%" alt="示例 A2 学习计划，复习、新词、听力与跟读">
+  <img src="docs/demo/lines.webp" width="39%" alt="在伦敦新家门口与室友对话，逐句查看中文释义">
 </p>
 
-三种界面风格（荧光笔 / 纸与墨 / 经典），各有深色版；发音打分用中国学习者录音微调过（[口音微调方案](docs/口音微调方案.md)）。
+*预发布版网页实拍，使用全新学习记录完成定级。网页内测需权限，下载安装包即可在本机开始。*
 
-## 开始用
-1. **装上**：在 [Release 页](https://github.com/Hector-xue/sayday/releases)（或 [sayday.ivyea.com](https://sayday.ivyea.com/#download)）下载
-   - 安卓：`sayday-v*-arm64.apk`，安装时允许“安装未知来源应用”
-   - 电脑：Windows `.exe`、macOS `.dmg`、Linux `.AppImage` / `.deb`
-   - 浏览器划词插件（Chrome / Edge）：`sayday-extension-v*.zip` 解压，扩展程序 → 开发者模式 → 加载已解压的扩展程序
-2. **定级**：打开后选目标、每天多少时间，做约 3 分钟词汇小测，当天就能开始练。不接 AI 也能用：复习、跟读打分、词典、剧集、雅思听力和阅读都在本机完成。
-3. **接 AI（可选）**：今天页“接入你自己的 AI”（或 设置 → 你自己的 AI → 接入），选服务商、粘贴 API Key、点连接。支持 DeepSeek、通义千问、Kimi、智谱 GLM、硅基流动、OpenAI、Claude、OpenRouter、本机 Ollama 和任意 OpenAI 兼容接口；密钥只存在你的设备上，App 直接连服务商。
+## 先练一段对话
 
-换设备：设置 → 面对面同步（两台连同一个 Wi-Fi，扫码直传，不经过服务器），或导出 / 导入备份文件。已装的 App 在 设置 → 关于 → 检查更新 里升级，学习记录都在。
+1. **安装。** [Android arm64 APK](https://github.com/Hector-xue/sayday/releases/download/v0.0.37/sayday-v0.0.37-arm64.apk) 可能需要允许对应浏览器或文件管理器安装未知来源应用。[全部安装包](https://github.com/Hector-xue/sayday/releases/tag/v0.0.37)含 Windows x64 安装程序、macOS 通用 DMG、Linux x86_64 AppImage 和 amd64 DEB。Chrome / Edge 划词扩展需解压 ZIP，再到扩展程序的开发者模式加载解压目录。
+2. **定级。** 选目标和每日时长，完成词汇小测。「今天」会安排新词、听写、听力和跟读，FSRS 按复习表现安排下次见面。忙时可选两分钟的短练习。
+3. **先听后看。** 打开《伦敦生活》第一集 *The Wrong Key*。刚到新家的 Lin 打不开门，[听第一句](https://sayday.ivyea.com/audio/us/e/s1e1-0.mp3)，试着听出哪个词说明出了问题，再点开译文，跟着停顿读一遍。
+4. **找一个音重练。** 允许麦克风访问后录音，查看[逐音反馈示例](docs/demo/shadow.webp)。这是官网已有示例分数。可以在发音实验室用最小对立、口型图和语调曲线练习，再听前后两次录音。评分和分项 CEFR 估计仅用于练习。
 
-想让你在用的 AI 助手（Claude Code、Codex 等）也会教英语：见 [packages/agent](packages/agent/README.md)（MCP / Skill / HTTP）。聊天机器人、自建同步服务器都是自部署的，见 [docs/机器人.md](docs/机器人.md)。
+通勤时用「听学」听单词拼读、释义和例句。课程还包括四季 A2 到 C1 的分支剧集、工作英语、雅思各项练习和模考。界面可切换荧光笔、纸与墨、经典及对应深色模式。
 
-## 自己构建
+## 离线练习、AI 与学习记录
+
+- **出门前先联网。** 准备好示范音频、课程和所需模型。Android 版首次使用音素打分需下载模型，语音识别另需 Moonshine。已备好的复习、词典、跟读打分、剧集和听读练习可在本机进行。新资源、版本检查和外部模型仍需要网络。
+- **可选 AI。** 在「设置 → 你自己的 AI → 接入」选择 DeepSeek、通义千问、Kimi、智谱 GLM、硅基流动、OpenAI、Claude、OpenRouter、本机 Ollama 或兼容 OpenAI 的端点。按服务要求填写密钥，服务商可能收费。Emma 对话、日记和写作批改、错题解释及口语模考评分会向所选服务发送相关文字。口语模考使用本地转写的文本，普通跟读录音在设备上评分。
+- **迁移和备份。** 可在同一 Wi-Fi 下扫码面对面同步，或导出再导入备份。Android 版每天尝试写入「下载/Sayday」，换机前在「设置 → 数据」核对上次备份并另存副本。网页存储可能受浏览器限制，清理数据前先导出。在「设置 → 关于 → 检查更新」查看新版本。
+
+## 从源码运行
+
+使用 Node.js 22、npm、Bash、curl 和 sha256sum。在仓库根目录执行。脚本从 GitHub 下载约 122 MB 的音素模型并校验摘要，从 Hugging Face 获取音素表。请先阅读下方的模型授权说明。
+
 ```bash
-scripts/fetch-phone-model.sh           # 音素打分模型（约 120MB，从 Release 下载并校验）
-cd apps/web && npm ci
+bash scripts/fetch-phone-model.sh
+cd apps/web
+npm ci
 bash ../../scripts/prepare-web-assets.sh
-npm run dev                            # 开发；npm run build 出网页版（PWA，dist/ 可直接静态托管）
-npx vitest run                         # 单元测试；e2e/ 下是端到端脚本（CI 每个 PR 都跑，见 .github/workflows/ci.yml）
+npm test
+npm run dev
 ```
-安卓包、桌面版都在 GitHub Actions 里构建（`android.yml`、`desktop.yml`），打 `v*` 标签自动发到 Release。
 
-## 设计原则
-- **门槛降到最低**：每天保底 2 分钟就算学了；断签不惩罚。
-- **进步看得见**：水平按 CEFR 分项估计，录音可前后对比。
-- **离线优先**：复习、跟读评分、词典都在本机完成；AI 只做增强，可以接自己的模型或 API。
-- **不打开 App 也能学**：通过 MCP / Skill / HTTP 接入你已经在用的 agent 或聊天机器人。
+打开终端给出的本机地址。在 `apps/web` 中用 `npm run build` 构建 PWA，静态托管 `dist/` 时使用 HTTPS 以支持麦克风和 Service Worker。浏览器持久化依赖可用存储。桌面和 Android 构建分别见 [desktop](.github/workflows/desktop.yml) 与 [android](.github/workflows/android.yml)，版本标签触发发行。
 
-## M0 结论（详见 [docs/M0-技术验证报告.md](docs/M0-技术验证报告.md)）
-- 离线逐音素发音评分：一个 122MB 的 int8 模型，在 speechocean762（中国学习者）上与人工评分的音素级相关 0.60。
-- 评分算法（免对齐 CTC-GOP + 树模型校准）已用纯 JS 实现，并与 Python 参考逐位对拍通过。
-- 浏览器端：onnxruntime-web 推理、SQLite（OPFS）持久化、Service Worker 断网可用，均已验证。
-- 微信语音（SILK）编码后评分精度基本无损。
-
-## 目录
-| 路径 | 内容 |
-|---|---|
-| `apps/web/` | 正式版（React + TypeScript + Vite，PWA）：定级、每日一课、听学、剧集、发音实验室、雅思专项、AI 陪练 / 日记、词库、进步、设置 |
-| `apps/native/` | Tauri 2 安卓外壳 + 原生推理插件 `sayday-infer`，界面就是 `apps/web`（CI 构建并签名，见 `.github/workflows/android.yml`） |
-| `packages/speech/` | 发音评分核心（CTC-GOP、校准、尾音检查、整句分），网页 / App / 演示页 / MCP 共用 |
-| `packages/asr/` | 离线语音识别（Moonshine 解码），网页 / App / MCP 共用 |
-| `packages/agent/` | 给 AI 助手用的工具：本地 / 远程 MCP、Skill、HTTP API（[说明](packages/agent/README.md)） |
-| `content/` | 内容包构建（`build_content.py`：ECDICT 词表 + Tatoeba 例句 + 定级假词）、剧集台词（`episodes/`，原创）、雅思题库（`ielts/`，原创）与示范音频包（`audio/`，CI 生成，含听学的拼读） |
-| `site/` | 门户 sayday.ivyea.com |
-| `docs/` | 技术验证报告、进展 |
-| `spikes/` | M0/M1 验证脚本、浏览器演示页 |
-| `scripts/` | 构建与部署脚本 |
+- [React + TypeScript 前端](apps/web)与 [Tauri 2 外壳](apps/native)共用练习流程。音素评分在 [speech](packages/speech)，离线转写在 [asr](packages/asr)。[课程与音频构建](content)包含原创剧集和模拟练习。
+- [接入自己的助手](packages/agent/README.md)支持 MCP、Skill 和 HTTP。另见[机器人与自建同步](docs/机器人.md)、[自动化测试](.github/workflows/ci.yml)与 [Issue 反馈](https://github.com/Hector-xue/sayday/issues)。远程工具及机器人需另行部署，输入交由对应服务处理。
+- [早期技术验证](docs/M0-技术验证报告.md)记录了 CTC-GOP 与树模型校准、JS 与 Python 对照、SILK 编码及浏览器存储测试。在该次 speechocean762 评测中，音素级分数与人工评分相关约 0.60。当前模型和校准表需配套使用，见[口音微调方案](docs/口音微调方案.md)。
 
 ## 第三方资源与授权
-| 资源 | 用途 | 授权 |
-|---|---|---|
-| [speechocean762](https://www.openslr.org/101/) | 评测与校准；`spikes/m0/web/samples/u*.f32` 是其中 3 条录音的派生数据 | CC BY 4.0（Junbo Zhang 等） |
-| [charsiu/en_w2v2_ctc_libris_and_cv](https://huggingface.co/charsiu/en_w2v2_ctc_libris_and_cv) | 音素识别模型（不在仓库内，需自行下载）；论文 Zhu et al., *Phone-to-audio alignment without text*, ICASSP 2022 | 模型页未标注；项目代码 MIT，**正式发版前需确认** |
-| [CMUdict](https://github.com/cmusphinx/cmudict) | 发音词典 | BSD，见 `packages/speech/cmudict.LICENSE` |
-| [ECDICT](https://github.com/skywind3000/ECDICT) | 词表、释义、音标、词频、考试标签（`content/pack/words.json`） | MIT |
-| [Tatoeba](https://tatoeba.org)（英文句子和人工中文译文；早期一批经 [manythings.org](https://www.manythings.org/anki/) 打包） | 例句（`content/pack/sentences.json`，每句保留 Tatoeba 原句号；没有人工译文的只放英文原句） | CC BY 2.0 FR |
-| [Brown 语料库](https://www.nltk.org/nltk_data/)（NLTK 版） | 只用来统计每个词各词性的使用比例，给释义排序（不分发语料） | — |
-| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（[ONNX 版](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX)） | 示范读音合成：预置音频与音频包（`content/audio`）由它生成 | Apache-2.0 |
-| [Moonshine base](https://huggingface.co/UsefulSensors/moonshine-base)（[ONNX 版](https://huggingface.co/onnx-community/moonshine-base-ONNX)） | 离线语音识别（说话输入、口语模考、MCP 转写），首次使用时下载 | MIT |
-| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) / [Newsreader](https://github.com/productiontype/Newsreader) / [Noto Serif SC](https://github.com/notofonts/noto-cjk)（子集） | 界面字体（随包离线使用，许可证在 `apps/web/public/licenses/`） | SIL OFL 1.1 |
-| [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | 间隔复习算法 | MIT |
-| [kokoro-js](https://github.com/hexgrad/kokoro/tree/main/kokoro.js) | 只在 CI 里用来生成音频包（应用本身不带；它打包的 eSpeak NG 是 GPL-3.0，所以 v0.0.4 起去掉了浏览器内合成） | Apache-2.0 |
-| onnxruntime-web / onnxruntime-node / SQLite WASM / silk-wasm / MCP SDK | 运行时 | MIT / MIT / 公有领域 / MIT / MIT |
-| 品牌图标 `assets/brand/` | 应用与网站图标 | 本项目所有 |
 
-## 许可证
-代码以 [MIT](LICENSE) 发布。
+代码采用 [MIT](LICENSE)。课程、模型、语料、音频、字体和品牌资产需分别核对权利。**Charsiu 模型权重的授权仍需在正式发行或再分发前确认。**
+
+- [Charsiu](https://huggingface.co/charsiu/en_w2v2_ctc_libris_and_cv) 的上游代码为 MIT，本项目尚未确认权重许可。引用 Zhu 等，*Phone-to-audio alignment without text*, ICASSP 2022。[speechocean762](https://www.openslr.org/101/) 用于评测与校准，Junbo Zhang 等，CC BY 4.0。仓库 `spikes/m0/web/samples/u*.f32` 含三条录音的派生数据。
+- [CMUdict](packages/speech/cmudict.LICENSE) 发音词典采用 BSD。[ECDICT](https://github.com/skywind3000/ECDICT) 词表与释义采用 MIT。[Brown 语料库](https://www.nltk.org/nltk_data/) 仅统计词性比例，不随应用分发。
+- [Tatoeba](https://tatoeba.org/) 例句与人工译文采用 [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)，保留原句号，早期部分由 [ManyThings](https://www.manythings.org/anki/) 整理。跟读示例及实录中 *rarely* 的[原句](https://tatoeba.org/en/sentences/show/1159854)来自 tinytina，[译句](https://tatoeba.org/en/sentences/show/1088539)来自 hkfreddy。*numerous* 的[原句](https://tatoeba.org/en/sentences/show/1697745)来自 shanghainese，[译句](https://tatoeba.org/en/sentences/show/1695387)来自 Venki。繁体译文转为简体显示。
+- [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（[ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX)）用于预合成英文示范音频，Apache-2.0。[kokoro-js](https://github.com/hexgrad/kokoro/tree/main/kokoro.js) 为 Apache-2.0，仅用于构建音频包，其内含的 GPL-3.0 eSpeak NG 自 v0.0.4 起不随浏览器合成组件分发。[Moonshine base](https://huggingface.co/UsefulSensors/moonshine-base)（[ONNX](https://huggingface.co/onnx-community/moonshine-base-ONNX)）用于语音识别，MIT。
+- [Bricolage Grotesque](https://github.com/ateliertriay/bricolage)、[Newsreader](https://github.com/productiontype/Newsreader) 和 [Noto Serif SC](https://github.com/notofonts/noto-cjk) 子集采用 [SIL OFL 1.1](apps/web/public/licenses)。[ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)、onnxruntime-web、onnxruntime-node、silk-wasm 和 MCP SDK 采用 MIT，SQLite WASM 为公有领域。[品牌图标](assets/brand)归本项目所有。
+
+[Ivyea 全系列](https://ivyea.com/)　[划词与写作翻译](https://translate.ivyea.com/) · [用 Note 记例句](https://note.ivyea.com/) · [IvyeaAgent](https://agent.ivyea.com/)
