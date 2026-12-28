@@ -7,8 +7,8 @@
 **Hear a line of English, then say it yourself.** Sayday combines spaced review, listening and shadowing for Chinese-speaking learners of English. Listen before reading the transcript, record your attempt and pick a sound to practice again. Prepare resources for offline study or connect an optional AI tutor. The code is [MIT-licensed](LICENSE). The app is still in pre-release.
 
 <p align="center">
-  <img src="docs/demo/today.webp" width="39%" alt="A2 daily plan with review, vocabulary, listening and shadowing">
-  <img src="docs/demo/lines.webp" width="39%" alt="A London flatmate conversation with line-by-line Chinese translations">
+  <img src="docs/demo/today.webp" width="302" alt="A2 daily plan with review, vocabulary, listening and shadowing">
+  <img src="docs/demo/lines.webp" width="302" alt="A London flatmate conversation with line-by-line Chinese translations">
 </p>
 
 *Captured from the pre-release web app after placement in a fresh profile. The hosted web test requires access. Download a build to start locally.*

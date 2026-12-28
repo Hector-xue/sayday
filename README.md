@@ -7,8 +7,8 @@
 **听懂一句英语，再把它说出来。** 日日说为中文母语学习者安排每天的复习、听力和跟读。先听一遍，再对照原句录音，找出需要重练的音。备好资源后可离线练习，AI 陪练按需接入。代码以 [MIT](LICENSE) 开源，应用仍在预发布阶段。
 
 <p align="center">
-  <img src="docs/demo/today.webp" width="39%" alt="示例 A2 学习计划，复习、新词、听力与跟读">
-  <img src="docs/demo/lines.webp" width="39%" alt="在伦敦新家门口与室友对话，逐句查看中文释义">
+  <img src="docs/demo/today.webp" width="302" alt="示例 A2 学习计划，复习、新词、听力与跟读">
+  <img src="docs/demo/lines.webp" width="302" alt="在伦敦新家门口与室友对话，逐句查看中文释义">
 </p>
 
 *预发布版网页实拍，使用全新学习记录完成定级。网页内测需权限，下载安装包即可在本机开始。*
